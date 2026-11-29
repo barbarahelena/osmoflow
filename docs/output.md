@@ -61,8 +61,8 @@ The preprocessed reads themselves (trimmed, host-filtered, merged, subsampled) a
 - `profile/profile_read_sources.tsv`
   - One long table, one row per sample and unit: `sample`, `unit`, `report_level`, `members`, `status` and `raw_count`, and with a gene catalog also `catalog_count`, `catalog_ambiguous` and `translated_count`. Use it to check where a unit's reads came from:
     - `catalog_count`: reads settled by near-exact nucleotide matching to a gene in the release's catalog;
-    - `translated_count`: reads the catalog did not settle, called by the translated DIAMOND search; `raw_count` is `catalog_count + translated_count`;
-    - `catalog_ambiguous`: reads with valid catalog placements on several families, split equally over them and not in `raw_count`.
+    - `translated_count`: reads the catalog did not settle, called by the translated DIAMOND search; `raw_count` is `catalog_count + translated_count`. This includes ambiguous reads, whose valid catalog placements disagree (two families, or a family and a gene that isn't counted, mostly a partial copy of the same gene);
+    - `catalog_ambiguous`: 0, as ambiguous reads go to translated search. Only with `--catalog_only` (set through the `OSMOTOOL_PROFILE` `ext.args`), which has no translated search, are they split equally over their families here and kept out of `raw_count`.
   - `status` is `reported` (gene or group units), `excluded` or `catalog_only` (`none` units; `catalog_only` gives their catalog counts, with `raw_count` NA, for the units whose catalog counts the release says can be reported: v11 decides this per unit, while with v10, which doesn't say, `none` units are `excluded`) or `not_in_manifest` (a reference label with reads that belongs to no unit, e.g. a fused-ORF reference; these rows are not in the matrices).
 - `profile/<sample>/`
   - `<sample>.unit_counts.tsv`: the per-sample table the matrices above are built from. See the [osmotool README](https://github.com/barbarahelena/osmotool#report-units-profile-mode).
@@ -87,7 +87,7 @@ Produced by `osmotool profile` (the release's gene catalog first, then DIAMOND t
   - `<sample>.unit_counts.tsv` (`osmo_refdb` v11 or later): the per-sample table the unit matrices are built from.
   - `<sample>.gene_counts.tsv`: per-gene raw counts and `copies_per_kb` (gene-copy-number statistic) for each osmoadaptation gene family, every family on its own, without the report levels.
   - `<sample>.aln_stats.tsv`: alignment summary statistics.
-  - `<sample>.systems.tsv`: multi-subunit system calls (e.g. `ect`), with presence, subunit count and co-localisation on a contig.
+  - `<sample>.systems.tsv`: multi-subunit system calls (e.g. `ect`), with presence, subunit count and co-localisation on a contig. OpuB and OpuC are one system, `opuB_opuC` (the HMMs can't tell their subunits apart), and `subunit_count` counts one per mandatory slot. See the [osmotool docs](https://github.com/barbarahelena/osmotool/blob/main/docs/annotate.md).
   - `<sample>.gene_coordinates.tsv`: contig, start, end and strand of each called osmoadaptation gene.
 - `annotate/annotate_raw_count.tsv`, `annotate/annotate_copies_per_kb.tsv`
   - Merged gene x sample matrices, one per value column: one row per gene, one column per annotated sample. Only produced when at least one sample was annotated.

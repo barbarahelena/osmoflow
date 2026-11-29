@@ -4,7 +4,7 @@ process OSMOTOOL_MERGE_GENE_COORDINATES {
     tag 'gene_coordinates'
     label 'process_single'
 
-    container "docker://barbarahelena/osmotool:0.11.1"
+    container "docker://barbarahelena/osmotool:0.12.6"
 
     input:
     coordinates: List<Path>   // *.gene_coordinates.tsv, one per genome/bin
