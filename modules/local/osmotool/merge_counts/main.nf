@@ -4,7 +4,7 @@ process OSMOTOOL_MERGE_COUNTS {
     tag mode
     label 'process_single'
 
-    container "docker://barbarahelena/osmotool:0.11.1"
+    container "docker://barbarahelena/osmotool:0.12.6"
 
     input:
     record(mode: String, counts: List<Path>)   // mode: 'profile' or 'annotate', never mixed

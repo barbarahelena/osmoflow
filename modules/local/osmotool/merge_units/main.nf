@@ -4,7 +4,7 @@ process OSMOTOOL_MERGE_UNITS {
     tag mode
     label 'process_single'
 
-    container "docker://barbarahelena/osmotool:0.11.1"
+    container "docker://barbarahelena/osmotool:0.12.6"
 
     input:
     record(mode: String, units: List<Path>)   // mode: 'profile' or 'annotate', never mixed; *.unit_counts.tsv, one per sample
