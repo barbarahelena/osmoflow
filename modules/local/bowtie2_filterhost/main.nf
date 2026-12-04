@@ -32,10 +32,11 @@ process BOWTIE2_FILTERHOST {
     // read only when it did not align (flag 4). Bowtie2's own --un-conc would also keep the pairs
     // that align discordantly or with one mate only, which are mostly host reads too.
     // 0x900: skip secondary and supplementary records (Bowtie2 writes none without -k).
+    // -N: end the mates' names in /1 and /2 (Bowtie2 strips them), so R1 and R2 reads keep distinct names.
     def keep_flags    = single_end ? '-f 4 -F 0x900' : '-f 12 -F 0x900'
     def fastq_out     = single_end
         ? "-0 ${prefix}_unmapped.fastq.gz"
-        : "-1 ${prefix}_unmapped_1.fastq.gz -2 ${prefix}_unmapped_2.fastq.gz -0 /dev/null -s /dev/null"
+        : "-N -1 ${prefix}_unmapped_1.fastq.gz -2 ${prefix}_unmapped_2.fastq.gz -0 /dev/null -s /dev/null"
     // Reads (pairs) kept, for the read counts: for paired-end, count the kept R1 records (flag 64)
     def count_flags   = single_end ? '-f 4 -F 0x900' : '-f 76 -F 0x900'
     // --reorder: reads come out in input order whatever the number of threads,
