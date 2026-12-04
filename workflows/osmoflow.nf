@@ -71,7 +71,7 @@ workflow OSMOFLOW {
             ? channel.value(file(params.host_bowtie2_index, checkIfExists: true))
             : BOWTIE2_BUILD(file(params.host_fasta, checkIfExists: true))
         def filtered = BOWTIE2_FILTERHOST(ch_runs, ch_host_index)
-        def filtered_counts = filtered.map { r -> tuple(r, bowtie2ReadCounts(r.log, r.single_end)) }
+        def filtered_counts = filtered.map { r -> tuple(r, bowtie2ReadCounts(r.log, r.kept)) }
         if (!params.fastp) {
             ch_raw_counts = ch_raw_counts.mix(filtered_counts.map { r, counts -> tuple(r.id, counts[0]) })
         }
@@ -281,18 +281,17 @@ def fastpReadCounts(json: Path) -> List<Long> {
 }
 
 //
-// Reads given to Bowtie2 and reads written out as not host, from its log: [ input, unaligned ].
-// Pairs for paired-end: Bowtie2 counts a pair as one read, and --un-conc writes the pairs that
-// did not align concordantly.
+// Reads given to Bowtie2, from its log, and reads written out as not host, counted by
+// BOWTIE2_FILTERHOST (kept_reads.txt): [ input, kept ]. Pairs for paired-end: Bowtie2 counts a
+// pair as one read, and a pair is kept only when neither mate aligned to the host.
 //
-def bowtie2ReadCounts(log: Path, single_end: Boolean) -> List<Long> {
-    def text      = log.text
-    def total     = leadingNumber(text, 'reads; of these:')
-    def unaligned = leadingNumber(text, single_end ? 'aligned 0 times' : 'aligned concordantly 0 times')
-    if (total == null || unaligned == null) {
-        error("Could not read the read counts from the Bowtie2 log ${log}")
+def bowtie2ReadCounts(log: Path, kept: Path) -> List<Long> {
+    def total     = leadingNumber(log.text, 'reads; of these:')
+    def kept_text = kept.text.trim()
+    if (total == null || !(kept_text ==~ /[0-9]+/)) {
+        error("Could not read the read counts from the Bowtie2 log ${log} or ${kept}")
     }
-    return [ total, unaligned ]
+    return [ total, kept_text.toLong() ]
 }
 
 // The number a line starts with, for the first line of `text` that contains `phrase`; null when none does.
