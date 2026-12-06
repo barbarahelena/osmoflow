@@ -40,10 +40,10 @@ The preprocessed reads themselves (trimmed, host-filtered, merged, subsampled) a
   - `<sample>[_<run_accession>].fastp.html`, `.fastp.json`: fastp quality-control report.
   - `<sample>[_<run_accession>].fastp.log`: fastp log.
 - `bowtie2/` (`--host_bowtie2_index` / `--host_fasta`)
-  - `<sample>[_<run_accession>].bowtie2.log`: Bowtie2 alignment summary (the share of reads that mapped to the host).
+  - `<sample>[_<run_accession>].bowtie2.log`: Bowtie2 alignment summary (the share of reads that mapped to the host). A read pair is removed when either mate aligned to the host, so more pairs can be removed than the log's 'aligned concordantly' lines show.
   - `<sample>[_<run_accession>].stats`: `samtools stats` of the alignment to the host.
 - `readcounts/` (`--readcounts`)
-  - `readcounts.csv`: columns `sample`, `stage`, `reads`, with a `raw` row (the reads in the samplesheet's FASTQ files, all runs added up) and a `final` row (the reads that went into `osmotool profile`) per sample. The counts come from the preprocessing steps' own reports (fastp's JSON, Bowtie2's log, subsampling), counting R1 only, so for paired-end data these are read pairs: the same fragments that osmotool's RPM is per million of (`# total_fragments` in `gene_counts.tsv`).
+  - `readcounts.csv`: columns `sample`, `stage`, `reads`, with a `raw` row (the reads in the samplesheet's FASTQ files, all runs added up) and a `final` row (the reads that went into `osmotool profile`) per sample. The counts come from the preprocessing steps' own reports (fastp's JSON, the reads host read removal kept, subsampling), counting R1 only, so for paired-end data these are read pairs: the same fragments that osmotool's RPM is per million of (`# total_fragments` in `gene_counts.tsv`).
 
 </details>
 
